@@ -110,7 +110,8 @@ function animateProcessTrack() {
 
   const y = track.top - origin.top + parseFloat(getComputedStyle(processSteps, "::before").top);
   processTrack.hidden = false;
-  const speed = 205;
+  const travelDuration = 7720;
+  const restartDelay = 280;
   for (const [index, dot] of processDots.entries()) {
     let x = start;
     let distance = 0;
@@ -134,10 +135,10 @@ function animateProcessTrack() {
     }
     distance += end - x;
     add(end, y, index === 0);
-    distance += speed * .28;
+    distance += distance * restartDelay / travelDuration;
     add(end, y, index === 0);
     dot.animate(points.map(({ distance: point, ...frame }) => ({ ...frame, offset: point / distance })),
-      { duration: distance / speed * 1000, iterations: Infinity });
+      { duration: travelDuration + restartDelay, iterations: Infinity });
   }
 }
 

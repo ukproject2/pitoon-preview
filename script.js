@@ -491,7 +491,7 @@ for (const card of document.querySelectorAll("#services .card")) {
   const scene = document.createElement("div");
   scene.className = "service-scene";
   scene.setAttribute("aria-hidden", "true");
-  card.append(scene);
+  card.querySelector("details").before(scene);
   if (file) {
     const poster = document.createElement("img");
     poster.alt = "";

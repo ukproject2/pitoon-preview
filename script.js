@@ -486,6 +486,7 @@ window.addEventListener("pageshow", event => {
 for (const card of document.querySelectorAll("#services .card")) {
   const file = siteEditor.serviceMedia[card.id] || card.dataset.media;
   if (!file && !card.dataset.clip) continue;
+  const clipVersion = file === "forex" ? "?v=bot-demo" : "";
   const scene = document.createElement("div");
   scene.className = "service-scene";
   scene.setAttribute("aria-hidden", "true");
@@ -495,7 +496,7 @@ for (const card of document.querySelectorAll("#services .card")) {
     poster.alt = "";
     poster.loading = "lazy";
     poster.decoding = "async";
-    poster.src = "assets/service-" + file + ".webp";
+    poster.src = "assets/service-" + file + ".webp" + clipVersion;
     scene.append(poster);
   }
   const video = document.createElement("video");
@@ -506,5 +507,5 @@ for (const card of document.querySelectorAll("#services .card")) {
   video.preload = "none";
   video.addEventListener("playing", () => video.classList.add("is-playing"));
   scene.append(video);
-  registerBackgroundClip(video, card.dataset.clip || "assets/service-" + file + ".mp4", "serviceClipsOff");
+  registerBackgroundClip(video, card.dataset.clip || "assets/service-" + file + ".mp4" + clipVersion, "serviceClipsOff");
 }

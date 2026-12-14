@@ -144,6 +144,66 @@ function animateProcessTrack() {
 new ResizeObserver(animateProcessTrack).observe(processSteps);
 reducedMotion.addEventListener("change", animateProcessTrack);
 
+const stackedProcess = window.matchMedia("(max-width: 660px)");
+const processSection = processSteps.closest("#process");
+const mobileProcessRail = document.createElement("div");
+mobileProcessRail.className = "mobile-process-rail";
+mobileProcessRail.setAttribute("aria-hidden", "true");
+mobileProcessRail.hidden = true;
+const mobileProcessDot = document.createElement("span");
+mobileProcessRail.append(mobileProcessDot);
+processTrack.after(mobileProcessRail);
+let processMarkers = [];
+let activeProcessPhoto;
+let processScrollFrame = 0;
+
+function updateMobileProcess() {
+  const first = processMarkers[0].y;
+  const last = processMarkers.at(-1).y;
+  const readingPoint = window.innerHeight * .48 - processSection.getBoundingClientRect().top;
+  const current = Math.min(last, Math.max(first, readingPoint));
+  mobileProcessDot.style.transform = "translateY(" + (current - first) + "px)";
+  const nearest = processMarkers.reduce((closest, marker) =>
+    Math.abs(marker.y - current) < Math.abs(closest.y - current) ? marker : closest).photo;
+  if (activeProcessPhoto !== nearest) {
+    activeProcessPhoto?.classList.remove("is-mobile-step-active");
+    nearest.classList.add("is-mobile-step-active");
+    activeProcessPhoto = nearest;
+  }
+}
+
+function queueMobileProcess() {
+  if (processScrollFrame || mobileProcessRail.hidden) return;
+  processScrollFrame = requestAnimationFrame(() => {
+    processScrollFrame = 0;
+    if (!mobileProcessRail.hidden) updateMobileProcess();
+  });
+}
+
+function layoutMobileProcess() {
+  const photos = [...processSteps.querySelectorAll(".step-photo")];
+  mobileProcessRail.hidden = !stackedProcess.matches || reducedMotion.matches ||
+    Boolean(document.documentElement.dataset.processOff) || photos.length < 2 || !processSteps.offsetWidth;
+  if (mobileProcessRail.hidden) {
+    activeProcessPhoto?.classList.remove("is-mobile-step-active");
+    activeProcessPhoto = undefined;
+    return;
+  }
+  const origin = processSection.getBoundingClientRect();
+  processMarkers = photos.map(photo => {
+    const box = photo.getBoundingClientRect();
+    return { photo, y: box.top - origin.top + box.height / 2 };
+  });
+  mobileProcessRail.style.top = processMarkers[0].y + "px";
+  mobileProcessRail.style.height = processMarkers.at(-1).y - processMarkers[0].y + "px";
+  queueMobileProcess();
+}
+
+new ResizeObserver(layoutMobileProcess).observe(processSteps);
+stackedProcess.addEventListener("change", layoutMobileProcess);
+reducedMotion.addEventListener("change", layoutMobileProcess);
+window.addEventListener("scroll", queueMobileProcess, { passive: true });
+
 const connection = navigator.connection;
 const touchPrimary = window.matchMedia("(pointer: coarse)");
 const backgroundClips = new Map();

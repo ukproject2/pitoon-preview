@@ -459,13 +459,19 @@ img[hidden]{display:none}
 .process-track{position:absolute;inset:0;z-index:2;pointer-events:none}
 .process-track span{position:absolute;top:0;left:0;translate:-50% -50%;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px var(--deep),0 0 9px var(--gold)}
 
-.mobile-process-rail{position:absolute;left:5px;z-index:2;width:1px;background:#bd8414;pointer-events:none}
-.mobile-process-rail span{position:absolute;top:0;left:50%;translate:-50% -50%;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px #936315,0 0 8px #ffbf3680}
 @media(max-width:660px){
-  .process:has(.mobile-process-rail:not([hidden])) .steps{padding-inline:16px}
-  .step-photo.is-mobile-step-active{box-shadow:0 0 0 3px #ffbf3645,0 0 14px #ffbf3650}
+  .process:has(.steps[data-count="2"],.steps[data-count="3"]){--mobile-step-size:clamp(62px,21vw,130px)}
+  .process .steps[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .process .steps[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .process .steps:is([data-count="2"],[data-count="3"])::before{display:block;top:calc(var(--mobile-step-size)/2)}
+  .process .steps:is([data-count="2"],[data-count="3"]) .step-photo{width:var(--mobile-step-size);height:var(--mobile-step-size);padding:3px;margin-bottom:12px}
+  .process .steps:is([data-count="2"],[data-count="3"]) .step-photo::after{inset:3px}
+  .process .steps:is([data-count="2"],[data-count="3"]) .step-photo video{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+  .process .steps:is([data-count="2"],[data-count="3"]) .step-photo b{width:clamp(24px,7vw,37px);height:clamp(24px,7vw,37px);right:-2px;top:1px;font-size:.68rem}
+  .process .steps:is([data-count="2"],[data-count="3"]) h3{font-size:clamp(.86rem,3.4vw,1.25rem);overflow-wrap:anywhere}
+  .process .steps:is([data-count="2"],[data-count="3"]) p{font-size:clamp(.76rem,2.85vw,.96rem);line-height:1.45;margin-top:7px;overflow-wrap:anywhere}
+  .process-track span{width:7px;height:7px}
 }
-
 .step-photo video{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;border-radius:50%;filter:grayscale(1);opacity:0;pointer-events:none}
 .step-photo video.is-playing{opacity:1}
 

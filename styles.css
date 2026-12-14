@@ -498,7 +498,8 @@ img[hidden]{display:none}
 }
 
 .service-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}
-.service-scene :is(img,video){position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);object-fit:cover;filter:blur(1.8px) saturate(.72)}
+.service-scene::before{content:"";position:absolute;inset:-16px;background:var(--service-backdrop,none) center/cover no-repeat;filter:blur(16px) brightness(.62)}
+.service-scene :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:blur(1.8px) saturate(.72)}
 .service-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(140deg,#12343878 0%,#102d31aa 43%,#081b20ef 100%),linear-gradient(0deg,#081b20b3,transparent 70%)}
 .card:has(.service-scene)::after{display:none}
 .service-custom-background:not(:has(.service-scene)){
@@ -559,12 +560,6 @@ html[data-service-clips-off] .service-custom-background{animation-play-state:pau
 .quote{--media-clarity:.62}
 .quote-photo::before{filter:blur(calc((1 - var(--media-clarity)) * 6px)) brightness(calc(.5 + .7 * var(--media-clarity)))}
 
-#digital-marketing .service-scene :is(img,video){object-position:57% center}
-#app-development .service-scene :is(img,video){object-position:center 60%}
-#website-design .service-scene :is(img,video){object-position:60% center}
-#chatbots .service-scene :is(img,video){object-position:55% 60%}
-#forex-trading-bots .service-scene :is(img,video){object-position:center 36%}
-#software-development .service-scene :is(img,video){object-position:62% 59%}
 
 
 

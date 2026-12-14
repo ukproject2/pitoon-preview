@@ -498,6 +498,7 @@ for (const card of document.querySelectorAll("#services .card")) {
     poster.loading = "lazy";
     poster.decoding = "async";
     poster.src = "assets/service-" + file + ".webp" + clipVersion;
+    scene.style.setProperty("--service-backdrop", "url(" + JSON.stringify(poster.src) + ")");
     scene.append(poster);
   }
   const video = document.createElement("video");

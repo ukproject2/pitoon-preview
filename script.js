@@ -149,8 +149,12 @@ const touchPrimary = window.matchMedia("(pointer: coarse)");
 const backgroundClips = new Map();
 let metricClipOffset = 0;
 let metricClipTimer;
-let serviceClipOffset = 0;
-let serviceClipTimer;
+let servicesVisible = false;
+const serviceVisibility = new IntersectionObserver(([entry]) => {
+  servicesVisible = entry.isIntersecting;
+  updateBackgroundClips();
+});
+serviceVisibility.observe(document.querySelector("#services"));
 const clipVisibility = new IntersectionObserver(entries => {
   for (const entry of entries) backgroundClips.get(entry.target).visibility = entry.intersectionRatio;
   updateBackgroundClips();
@@ -158,15 +162,16 @@ const clipVisibility = new IntersectionObserver(entries => {
 
 function registerBackgroundClip(video, src, setting) {
   backgroundClips.set(video, { src, setting, visibility: 0 });
-  clipVisibility.observe(video);
+  if (setting !== "serviceClipsOff") clipVisibility.observe(video);
 }
 
 function updateBackgroundClips() {
   const limitedConnection = connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType);
-  const allowPlayback = !document.hidden && !reducedMotion.matches && !limitedConnection;
+  const motionAllowed = !document.hidden && !reducedMotion.matches;
+  const playServices = motionAllowed && servicesVisible && !document.documentElement.dataset.serviceClipsOff;
+  const allowPlayback = motionAllowed && !limitedConnection && !touchPrimary.matches;
   const eligible = allowPlayback ? [...backgroundClips]
-    .filter(([, clip]) => clip.visibility >= .35 && !document.documentElement.dataset[clip.setting] &&
-      (!touchPrimary.matches || clip.setting === "serviceClipsOff"))
+    .filter(([, clip]) => clip.visibility >= .35 && !document.documentElement.dataset[clip.setting])
     .sort(([, a], [, b]) => b.visibility - a.visibility) : [];
   const visibleMetrics = eligible.filter(([, clip]) => clip.setting === "metricClipsOff");
   clearTimeout(metricClipTimer);
@@ -180,26 +185,12 @@ function updateBackgroundClips() {
   }
   const metricsInOrder = [...visibleMetrics.slice(metricClipOffset), ...visibleMetrics.slice(0, metricClipOffset)];
   const visibleProcess = eligible.filter(([, clip]) => clip.setting === "processClipsOff");
-  const visibleServices = eligible.filter(([, clip]) => clip.setting === "serviceClipsOff");
-  const limit = touchPrimary.matches ? 1 : 2;
-  const serviceSlots = Math.max(0, limit - metricsInOrder.length - visibleProcess.length);
-  clearTimeout(serviceClipTimer);
-  if (serviceSlots && visibleServices.length > serviceSlots) {
-    serviceClipOffset %= visibleServices.length;
-    serviceClipTimer = setTimeout(() => {
-      serviceClipOffset = (serviceClipOffset + serviceSlots) % visibleServices.length;
-      updateBackgroundClips();
-    }, 4400);
-  } else {
-    serviceClipOffset = 0;
-  }
-  const servicesInOrder = [...visibleServices.slice(serviceClipOffset), ...visibleServices.slice(0, serviceClipOffset)];
   const selected = !visibleMetrics.length && visibleProcess.length === 3
     ? visibleProcess
-    : [...metricsInOrder, ...visibleProcess, ...servicesInOrder].slice(0, limit);
+    : [...metricsInOrder, ...visibleProcess].slice(0, 2);
   const playing = selected.map(([video]) => video);
   for (const [video, clip] of backgroundClips) {
-    if (playing.includes(video)) {
+    if (clip.setting === "serviceClipsOff" ? playServices : playing.includes(video)) {
       if (!video.hasAttribute("src")) video.src = clip.src;
       if (video.paused) video.play().catch(() => {});
     } else if (!video.paused) {
@@ -508,6 +499,7 @@ for (const card of document.querySelectorAll("#services .card")) {
     scene.append(poster);
   }
   const video = document.createElement("video");
+  video.defaultMuted = true;
   video.muted = true;
   video.loop = true;
   video.playsInline = true;

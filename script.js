@@ -486,7 +486,7 @@ window.addEventListener("pageshow", event => {
 for (const card of document.querySelectorAll("#services .card")) {
   const file = siteEditor.serviceMedia[card.id] || card.dataset.media;
   if (!file && !card.dataset.clip) continue;
-  const clipVersion = file === "forex" ? "?v=bot-demo" : "";
+  const clipVersion = file === "forex" ? "?v=strategy-monitor" : "";
   const scene = document.createElement("div");
   scene.className = "service-scene";
   scene.setAttribute("aria-hidden", "true");

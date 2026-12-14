@@ -155,7 +155,9 @@ nav a:hover,.footer a:hover{color:#a55d00}
 .review-disclosure{grid-column:1/-1;justify-self:end;margin-top:-18px;color:var(--muted);font-size:.78rem}
 .testimonial-controls:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:28px}
 .testimonial-controls button{border:0;background:white;color:var(--deep);border-radius:100px;height:48px;min-width:48px;padding-inline:12px;font-weight:700;box-shadow:0 7px 14px #10252820}
-.testimonial-controls button[data-review-step]{font-size:1.25rem}
+.testimonial-controls button[data-review-step]{position:relative;font-size:0}
+.testimonial-controls button[data-review-step]::before{content:"";position:absolute;inset:0;margin:auto;width:15px;height:10px;background:currentColor;clip-path:polygon(0 44%,82% 44%,60% 12%,66% 0,100% 50%,66% 100%,60% 88%,82% 56%,0 56%)}
+.testimonial-controls button[data-review-step="-1"]::before{transform:scaleX(-1)}
 .testimonial-controls button:is(:hover,:focus-visible){background:var(--gold)}
 .testimonial-track{display:flex;gap:20px;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 31px;scrollbar-width:none}
 .review-card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;flex:0 0 calc((100% - 20px)/2);min-width:0;margin:0;padding:clamp(18px,2.4vw,32px);border:1px solid #fff;border-bottom:6px solid var(--deep);border-radius:24px;background:linear-gradient(135deg,#fff 12%,#f7f9f6 62%,#e8f0ea);box-shadow:0 10px 18px #10252825;scroll-snap-align:start}

@@ -632,9 +632,3 @@ main > section[hidden],.hero-inner[hidden],.footer[hidden],.footer [hidden],.top
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
 }
-
-@media(max-width:660px){
-  #services .service-scene{position:relative;inset:auto;z-index:0;flex:none;aspect-ratio:4/3;width:100%;margin:10px 0 16px;border:1px solid #456166;border-radius:12px;background:var(--deep)}
-  #services .service-scene :is(img,video){inset:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:none}
-  #services .service-scene::after{display:none}
-}
